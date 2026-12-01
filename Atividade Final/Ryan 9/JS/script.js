@@ -1,107 +1,83 @@
-// Nosso "banco de dados" em memória (Vetor)
-// Começa vazio: ao recarregar a página, os usuários somem e o cadastro volta do zero.
-let usuarios = [];
-
-// Guarda o índice do usuário que está sendo editado (null = nenhum)
-let indiceEditando = null;
-
-const nomeInput = document.getElementById('usuario');
-const senhaInput = document.getElementById('senha');
+let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+let editando = null;
+const nome = document.getElementById('usuario');
+const senha = document.getElementById('senha');
 const btnSalvar = document.getElementById('btnSalvar');
 const btnCancelar = document.getElementById('btnCancelar');
-
-function renderizarTabela() {
-    const lista = document.getElementById('listaUsuarios');
+function guardar() {
+    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+}
+function mostrarUsuarios() {
+    let lista = document.getElementById('listaUsuarios');
     lista.innerHTML = '';
-
-    usuarios.forEach((user, index) => {
-        const linha = document.createElement('tr');
-
-        const tdNome = document.createElement('td');
+    usuarios.forEach(function(user, i) {
+        let linha = document.createElement('tr');
+        let tdNome = document.createElement('td');
         tdNome.textContent = user.nome;
-
-        const tdSenha = document.createElement('td');
+        let tdSenha = document.createElement('td');
         tdSenha.textContent = user.senha;
-
-        const tdAcoes = document.createElement('td');
-
-        const btnEditar = document.createElement('button');
-        btnEditar.textContent = 'Editar';
-        btnEditar.className = 'btn-editar';
-        btnEditar.addEventListener('click', () => editarUsuario(index));
-
-        const btnExcluir = document.createElement('button');
-        btnExcluir.textContent = 'Excluir';
-        btnExcluir.className = 'btn-excluir';
-        btnExcluir.addEventListener('click', () => removerUsuario(index));
-
-        tdAcoes.appendChild(btnEditar);
-        tdAcoes.appendChild(btnExcluir);
-
+        let tdBotoes = document.createElement('td');
+        let editar = document.createElement('button');
+        editar.textContent = 'Editar';
+        editar.className = 'btn-editar';
+        editar.onclick = function() { editarUsuario(i);
+        };
+        let excluir = document.createElement('button');
+        excluir.textContent = 'Excluir';
+        excluir.className = 'btn-excluir';
+        excluir.onclick = function() {
+            excluirUsuario(i);
+        };
+        tdBotoes.appendChild(editar);
+        tdBotoes.appendChild(excluir);
         linha.appendChild(tdNome);
         linha.appendChild(tdSenha);
-        linha.appendChild(tdAcoes);
+        linha.appendChild(tdBotoes);
         lista.appendChild(linha);
     });
 }
-
 function salvarUsuario() {
-    const nome = nomeInput.value.trim();
-    const senha = senhaInput.value.trim();
-
-    if (nome === '' || senha === '') {
-        alert('pfv preencha todos os campos!');
+    if (nome.value == '' || senha.value == '') {
+        alert('Preencha todos os campos!');
         return;
     }
-
-    if (indiceEditando === null) {
-        // Modo cadastro
-        usuarios.push({ nome: nome, senha: senha });
+    let usuario = {
+        nome: nome.value,
+        senha: senha.value
+    };
+    if (editando == null) {
+        usuarios.push(usuario);
     } else {
-        // Modo edição: atualiza o usuário existente
-        usuarios[indiceEditando] = { nome: nome, senha: senha };
+        usuarios[editando] = usuario;
     }
-
-    sairDoModoEdicao();
-    renderizarTabela();
+    guardar();
+    limpar();
+    mostrarUsuarios();
 }
-
-function editarUsuario(index) {
-    indiceEditando = index;
-
-    // Joga os dados do usuário nos campos para serem alterados
-    nomeInput.value = usuarios[index].nome;
-    senhaInput.value = usuarios[index].senha;
-
+function editarUsuario(i) {
+    nome.value = usuarios[i].nome;
+    senha.value = usuarios[i].senha;
+    editando = i;
     btnSalvar.textContent = 'Salvar';
     btnCancelar.style.display = 'inline-block';
-    nomeInput.focus();
 }
-
-function removerUsuario(index) {
-    usuarios.splice(index, 1);
-
-    // Ajusta o modo de edição se a exclusão afetar o usuário em edição
-    if (indiceEditando !== null) {
-        if (indiceEditando === index) {
-            sairDoModoEdicao();
-        } else if (indiceEditando > index) {
-            indiceEditando--;
-        }
+function excluirUsuario(i) {
+    usuarios.splice(i, 1);
+    if (editando == i) {
+        limpar();
+    } else if (editando > i) {
+        editando--;
     }
-
-    renderizarTabela();
+    guardar();
+    mostrarUsuarios();
 }
-
-function sairDoModoEdicao() {
-    indiceEditando = null;
-    nomeInput.value = '';
-    senhaInput.value = '';
+function limpar() {
+    nome.value = '';
+    senha.value = '';
+    editando = null;
     btnSalvar.textContent = 'Cadastrar';
     btnCancelar.style.display = 'none';
 }
-
 btnSalvar.addEventListener('click', salvarUsuario);
-btnCancelar.addEventListener('click', sairDoModoEdicao);
-
-renderizarTabela();
+btnCancelar.addEventListener('click', limpar);
+mostrarUsuarios();
