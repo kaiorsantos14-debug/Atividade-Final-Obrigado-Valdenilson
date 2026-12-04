@@ -1,83 +1,53 @@
-let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
-let editando = null;
-const nome = document.getElementById('usuario');
-const senha = document.getElementById('senha');
-const btnSalvar = document.getElementById('btnSalvar');
-const btnCancelar = document.getElementById('btnCancelar');
-function guardar() {
-    localStorage.setItem('usuarios', JSON.stringify(usuarios));
+let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+           let editando = null;
+         let nome = document.getElementById("usuario");
+       let senha = document.getElementById("senha");
+let salvar = document.getElementById("btnSalvar");
+let cancelar = document.getElementById("btnCancelar");function mostrar() {
+let lista = document.getElementById("listaUsuarios");
+lista.innerHTML = "";
+    for (let posicao = 0; posicao < usuarios.length; posicao++) {
+        lista.innerHTML += `
+            <tr><td>${usuarios[posicao].nome}</td><td>${usuarios[posicao].senha}</td> <td>
+            <button onclick="editarUsuario(${posicao})">Editar</button>
+            <button onclick="excluirUsuario(${posicao})">Excluir</button>
+         </td>
+            </tr> `;
+    }
 }
-function mostrarUsuarios() {
-    let lista = document.getElementById('listaUsuarios');
-    lista.innerHTML = '';
-    usuarios.forEach(function(user, i) {
-        let linha = document.createElement('tr');
-        let tdNome = document.createElement('td');
-        tdNome.textContent = user.nome;
-        let tdSenha = document.createElement('td');
-        tdSenha.textContent = user.senha;
-        let tdBotoes = document.createElement('td');
-        let editar = document.createElement('button');
-        editar.textContent = 'Editar';
-        editar.className = 'btn-editar';
-        editar.onclick = function() { editarUsuario(i);
-        };
-        let excluir = document.createElement('button');
-        excluir.textContent = 'Excluir';
-        excluir.className = 'btn-excluir';
-        excluir.onclick = function() {
-            excluirUsuario(i);
-        };
-        tdBotoes.appendChild(editar);
-        tdBotoes.appendChild(excluir);
-        linha.appendChild(tdNome);
-        linha.appendChild(tdSenha);
-        linha.appendChild(tdBotoes);
-        lista.appendChild(linha);
-    });
-}
+
 function salvarUsuario() {
-    if (nome.value == '' || senha.value == '') {
-        alert('Preencha todos os campos!');
-        return;
-    }
-    let usuario = {
-        nome: nome.value,
-        senha: senha.value
-    };
+    if (nome.value == "" || senha.value == "") {
+        alert("Preencha todos os campos!");
+        return;}
     if (editando == null) {
-        usuarios.push(usuario);
-    } else {
-        usuarios[editando] = usuario;
-    }
-    guardar();
+        usuarios.push({
+        nome: nome.value,senha: senha.value
+        });} else {
+        usuarios[editando] = {nome: nome.value,senha: senha.value};}
+    localStorage.setItem("usuarios", JSON.stringify(usuarios));
     limpar();
-    mostrarUsuarios();
+    mostrar();
 }
-function editarUsuario(i) {
-    nome.value = usuarios[i].nome;
-    senha.value = usuarios[i].senha;
-    editando = i;
-    btnSalvar.textContent = 'Salvar';
-    btnCancelar.style.display = 'inline-block';
+function editarUsuario(posicao) {
+    editando = posicao;
+    nome.value = usuarios[posicao].nome;
+    senha.value = usuarios[posicao].senha;
+    salvar.innerHTML = "Salvar";
+    cancelar.style.display = "inline";
 }
-function excluirUsuario(i) {
-    usuarios.splice(i, 1);
-    if (editando == i) {
-        limpar();
-    } else if (editando > i) {
-        editando--;
+function excluirUsuario(posicao) {usuarios.splice(posicao, 1);
+if (editando == posicao) { limpar();
+    } else if (editando != null && editando > posicao) {
+ editando--;
     }
-    guardar();
-    mostrarUsuarios();
+    localStorage.setItem("usuarios", JSON.stringify(usuarios));
+    mostrar();
 }
 function limpar() {
-    nome.value = '';
-    senha.value = '';
-    editando = null;
-    btnSalvar.textContent = 'Cadastrar';
-    btnCancelar.style.display = 'none';
-}
-btnSalvar.addEventListener('click', salvarUsuario);
-btnCancelar.addEventListener('click', limpar);
-mostrarUsuarios();
+    editando = null;nome.value = "";senha.value = "";
+     salvar.innerHTML = "Cadastrar";
+    cancelar.style.display = "none";}
+salvar.onclick = salvarUsuario;
+cancelar.onclick = limpar;
+mostrar();
