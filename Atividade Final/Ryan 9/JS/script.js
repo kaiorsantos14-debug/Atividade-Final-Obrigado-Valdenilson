@@ -1,53 +1,74 @@
+
 let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
-           let editando = null;
-         let nome = document.getElementById("usuario");
-       let senha = document.getElementById("senha");
-let salvar = document.getElementById("btnSalvar");
-let cancelar = document.getElementById("btnCancelar");function mostrar() {
-let lista = document.getElementById("listaUsuarios");
-lista.innerHTML = "";
-    for (let posicao = 0; posicao < usuarios.length; posicao++) {
-        lista.innerHTML += `
-            <tr><td>${usuarios[posicao].nome}</td><td>${usuarios[posicao].senha}</td> <td>
-            <button onclick="editarUsuario(${posicao})">Editar</button>
-            <button onclick="excluirUsuario(${posicao})">Excluir</button>
-         </td>
-            </tr> `;
+let editando = null;
+
+function mostrar() {
+    let lista = document.getElementById("listaUsuarios");
+    lista.innerHTML = "";
+
+    for (let i = 0; i < usuarios.length; i++) {
+        let pessoa = usuarios.at(i);
+
+        lista.innerHTML += "<tr>" +
+            "<td>" + pessoa.nome + "</td>" +
+            "<td>" + pessoa.senha + "</td>" +
+            "<td>" +
+            "<button class='btn-editar' onclick='editar(" + i + ")'>Editar</button>" +
+            "<button class='btn-excluir' onclick='excluir(" + i + ")'>Excluir</button>" +
+            "</td></tr>";
     }
 }
 
-function salvarUsuario() {
-    if (nome.value == "" || senha.value == "") {
-        alert("Preencha todos os campos!");
-        return;}
+function cadastrar() {
+    let nome = document.getElementById("usuario").value;
+    let senha = document.getElementById("senha").value;
+
+    if (nome == "" || senha == "") {
+        alert("Preencha tudo!");
+        return;
+    }
+
     if (editando == null) {
-        usuarios.push({
-        nome: nome.value,senha: senha.value
-        });} else {
-        usuarios[editando] = {nome: nome.value,senha: senha.value};}
+        usuarios.push({nome: nome, senha: senha});
+    } else {
+        usuarios.splice(editando, 1, {nome: nome, senha: senha});
+    }
+
     localStorage.setItem("usuarios", JSON.stringify(usuarios));
     limpar();
     mostrar();
 }
-function editarUsuario(posicao) {
-    editando = posicao;
-    nome.value = usuarios[posicao].nome;
-    senha.value = usuarios[posicao].senha;
-    salvar.innerHTML = "Salvar";
-    cancelar.style.display = "inline";
+
+function editar(i) {
+    editando = i;
+    let pessoa = usuarios.at(i);
+
+    document.getElementById("usuario").value = pessoa.nome;
+    document.getElementById("senha").value = pessoa.senha;
+
+    document.getElementById("btnSalvar").innerHTML = "Salvar";
+    document.getElementById("btnCancelar").style.display = "inline";
 }
-function excluirUsuario(posicao) {usuarios.splice(posicao, 1);
-if (editando == posicao) { limpar();
-    } else if (editando != null && editando > posicao) {
- editando--;
-    }
+
+function excluir(i) {
+    usuarios.splice(i, 1);
+
     localStorage.setItem("usuarios", JSON.stringify(usuarios));
+    limpar();
     mostrar();
 }
+
 function limpar() {
-    editando = null;nome.value = "";senha.value = "";
-     salvar.innerHTML = "Cadastrar";
-    cancelar.style.display = "none";}
-salvar.onclick = salvarUsuario;
-cancelar.onclick = limpar;
+    editando = null;
+
+    document.getElementById("usuario").value = "";
+    document.getElementById("senha").value = "";
+
+    document.getElementById("btnSalvar").innerHTML = "Cadastrar";
+    document.getElementById("btnCancelar").style.display = "none";
+}
+
+document.getElementById("btnSalvar").onclick = cadastrar;
+document.getElementById("btnCancelar").onclick = limpar;
+
 mostrar();
